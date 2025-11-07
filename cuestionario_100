@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Reproducción y Ciclo Celular</title>
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --correct: #4CAF50;
+            --incorrect: #f44336;
+            --neutral: #f5f5f5;
+            --text: #333;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: var(--neutral);
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-weight: bold;
+        }
+        
+        .quiz-container {
+            padding: 25px;
+            min-height: 500px;
+            position: relative;
+        }
+        
+        .question-section {
+            margin-bottom: 25px;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .question-count {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .question-image {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .answer-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .answer-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 5px;
+                font-size: 0.9rem;
+            }
+            
+            .progress-container {
+                padding: 10px 15px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .pagination {
+                order: -1;
+            }
+            
+            .score-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .name-input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .answer-button {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .page-btn {
+                width: 35px;
+                height: 35px;
+            }
+        }
+        
+        .answer-button {
+            padding: 15px;
+            background-color: var(--neutral);
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+        
+        .answer-button:hover {
+            background-color: #e9e9e9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        
+        .answer-button.correct {
+            background-color: var(--correct);
+            color: white;
+            border-color: var(--correct);
+        }
+        
+        .answer-button.incorrect {
+            background-color: var(--incorrect);
+            color: white;
+            border-color: var(--incorrect);
+        }
+        
+        /* Estilo para mostrar siempre la respuesta correcta en verde */
+        .answer-button.show-correct {
+            background-color: var(--correct);
+            color: white;
+            border-color: var(--correct);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results-section {
+            text-align: center;
+            padding: 30px;
+            animation: zoomIn 0.5s ease;
+        }
+        
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .results-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .score-section {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+        }
+        
+        .score-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .score-card {
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .correct-card {
+            background-color: var(--correct);
+        }
+        
+        .incorrect-card {
+            background-color: var(--incorrect);
+        }
+        
+        .time-card {
+            background-color: var(--primary);
+        }
+        
+        .accuracy-card {
+            background-color: #ff9800;
+        }
+        
+        .review-section {
+            text-align: left;
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        
+        .review-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+        
+        .review-question {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .review-answer {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .user-answer.correct {
+            color: var(--correct);
+        }
+        
+        .user-answer.incorrect {
+            color: var(--incorrect);
+        }
+        
+        .correct-answer {
+            color: var(--correct);
+            font-weight: bold;
+        }
+        
+        .time-stamp {
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .download-section {
+            margin-top: 30px;
+        }
+        
+        .name-input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-right: 10px;
+            width: 250px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: var(--neutral);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn.active {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background-color: #e0e0e0;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .correct-feedback {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--correct);
+        }
+        
+        .incorrect-feedback {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-left: 4px solid var(--incorrect);
+        }
+        
+        .suggestion {
+            margin-top: 10px;
+            font-style: italic;
+            color: #555;
+        }
+        
+        .topic-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cuestionario Interactivo</h1>
+            <div class="subtitle">Reproducción y Ciclo Celular - 100 Preguntas</div>
+        </header>
+        
+        <div class="progress-container">
+            <div class="stats">
+                <span id="current-question">1</span>/<span id="total-questions">100</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <div class="stats">
+                <span id="score">0</span> Puntos
+            </div>
+        </div>
+        
+        <div class="quiz-container">
+            <!-- Pantalla de inicio -->
+            <div id="start-screen" class="results-section">
+                <h2 class="results-title">¡Bienvenido al Cuestionario!</h2>
+                <p>Responde 100 preguntas sobre reproducción y ciclo celular.</p>
+                <p>Puedes navegar entre las preguntas y ver tu progreso en tiempo real.</p>
+                
+                <div style="margin: 30px 0; text-align: left; max-width: 500px; margin-left: auto; margin-right: auto;">
+                    <h3>Distribución de preguntas por tema:</h3>
+                    <ul>
+                        <li>Ciclo celular: 17 preguntas</li>
+                        <li>Mitosis y citocinesis: 17 preguntas</li>
+                        <li>Meiosis: 17 preguntas</li>
+                        <li>La reproducción y sus tipos: 17 preguntas</li>
+                        <li>La reproducción humana: 16 preguntas</li>
+                        <li>La nutrición prenatal y la lactancia: 16 preguntas</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <input type="text" class="name-input" id="user-name" placeholder="Ingresa tu nombre">
+                    <button id="start-btn">Comenzar Cuestionario</button>
+                </div>
+            </div>
+            
+            <!-- Pantalla de preguntas -->
+            <div id="question-screen" class="hidden">
+                <div class="question-section">
+                    <div class="question-count" id="question-info">Pregunta 1 de 100 | Tema: Ciclo Celular</div>
+                    <h2 class="question-text" id="question-text">¿Cuál es la fase más larga del ciclo celular?</h2>
+                    <img src="" class="question-image" id="question-image" alt="Imagen relacionada con la pregunta">
+                    <div class="answer-section" id="answer-buttons">
+                        <!-- Los botones de respuesta se generan aquí -->
+                    </div>
+                </div>
+                
+                <div id="feedback" class="feedback hidden">
+                    <!-- La retroalimentación se mostrará aquí -->
+                </div>
+                
+                <div class="navigation">
+                    <button id="prev-btn" disabled>Anterior</button>
+                    <div class="pagination" id="pagination">
+                        <!-- Los botones de paginación se generan aquí -->
+                    </div>
+                    <button id="next-btn">Siguiente</button>
+                </div>
+            </div>
+            
+            <!-- Pantalla de resultados -->
+            <div id="results-screen" class="results-section hidden">
+                <h2 class="results-title">¡Cuestionario Completado!</h2>
+                <div class="score-section" id="final-score">Puntuación: 0/100</div>
+                
+                <div class="score-details">
+                    <div class="score-card correct-card">
+                        <div>Correctas</div>
+                        <div id="correct-count">0</div>
+                    </div>
+                    <div class="score-card incorrect-card">
+                        <div>Incorrectas</div>
+                        <div id="incorrect-count">0</div>
+                    </div>
+                    <div class="score-card time-card">
+                        <div>Tiempo Total</div>
+                        <div id="total-time">0:00</div>
+                    </div>
+                    <div class="score-card accuracy-card">
+                        <div>Precisión</div>
+                        <div id="accuracy">0%</div>
+                    </div>
+                </div>
+                
+                <div class="review-section" id="review-section">
+                    <!-- La revisión de respuestas se mostrará aquí -->
+                </div>
+                
+                <div class="download-section">
+                    <button id="download-btn">Descargar Resultados</button>
+                    <button id="restart-btn" style="margin-left: 15px;">Reiniciar Cuestionario</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let startTime;
+        let questionStartTime;
+        let totalTime = 0;
+        let questionsPerPage = 20;
+        let currentPage = 0;
+        let userName = "";
+        
+        // Preguntas del cuestionario - Distribución equitativa entre 6 temas
+        const questions = [
+            // ========== CICLO CELULAR (17 preguntas) ==========
+            {
+                question: "¿Cuál es la fase más larga del ciclo celular?",
+                answers: ["Interfase", "Profase", "Metafase", "Anafase"],
+                correctAnswer: 0,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Interfase+celular",
+                explanation: "La interfase es la fase más larga del ciclo celular, representando aproximadamente el 90% de su duración total."
+            },
+            {
+                question: "¿Qué ocurre durante la etapa G1 del ciclo celular?",
+                answers: [
+                    "La célula crece y produce proteínas",
+                    "El ADN se duplica",
+                    "La célula se prepara para la división",
+                    "Ocurre la división celular"
+                ],
+                correctAnswer: 0,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Etapa+G1",
+                explanation: "En la etapa G1, la célula crece en tamaño, produce proteínas y duplica sus orgánulos."
+            },
+            {
+                question: "¿En qué etapa del ciclo celular se duplica el ADN?",
+                answers: ["Etapa G1", "Etapa S", "Etapa G2", "Mitosis"],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Etapa+S",
+                explanation: "La etapa S (síntesis) es cuando el ADN se duplica, preparando a la célula para la división."
+            },
+            {
+                question: "¿Qué sucede si el ADN no se duplica correctamente en la etapa G2?",
+                answers: [
+                    "La célula continúa con la división",
+                    "La célula detiene el ciclo celular",
+                    "La célula entra en apoptosis",
+                    "La célula repara el ADN automáticamente"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Control+de+calidad+del+ADN",
+                explanation: "Si el ADN no se ha duplicado correctamente, la célula detiene el ciclo en la etapa G2 para evitar transmitir errores a las células hijas."
+            },
+            {
+                question: "¿Qué porcentaje del ciclo celular ocupa la división celular?",
+                answers: ["10%", "25%", "50%", "75%"],
+                correctAnswer: 0,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=División+celular",
+                explanation: "La división celular ocupa aproximadamente el 10% del tiempo total del ciclo celular, mientras que la interfase ocupa el 90% restante."
+            },
+            {
+                question: "¿Cuál es la función principal de la etapa G2?",
+                answers: [
+                    "Duplicar el ADN",
+                    "Preparar a la célula para la división acumulando energía",
+                    "Realizar la división celular",
+                    "Sintetizar proteínas estructurales"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Etapa+G2",
+                explanation: "En la etapa G2, la célula acumula energía en forma de ATP y se prepara para la división celular."
+            },
+            {
+                question: "¿Qué ocurre si una célula no tiene suficientes nutrientes en la etapa G1?",
+                answers: [
+                    "Acelera el ciclo celular",
+                    "Detiene el ciclo en esta etapa",
+                    "Salta directamente a la etapa S",
+                    "Entra en mitosis inmediatamente"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Control+nutricional",
+                explanation: "Si la célula no tiene suficientes nutrientes, detiene el ciclo en la etapa G1 hasta que las condiciones sean favorables."
+            },
+            {
+                question: "¿Qué estructuras se duplican durante la etapa G1?",
+                answers: ["Cromosomas", "Mitocondrias y orgánulos", "Centríolos", "Membrana nuclear"],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Duplicación+de+orgánulos",
+                explanation: "Durante la etapa G1, la célula duplica sus mitocondrias y otros orgánulos para prepararse para la división."
+            },
+            {
+                question: "¿En qué tipo de células el ciclo celular puede durar más de un año?",
+                answers: [
+                    "Células de la piel",
+                    "Neuronas",
+                    "Células del hígado",
+                    "Células del intestino"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Neuronas",
+                explanation: "Las neuronas son células que pueden tener un ciclo celular muy largo, incluso de más de un año, ya que muchas no se dividen en el adulto."
+            },
+            {
+                question: "¿Qué significa que una célula esté en 'interfase'?",
+                answers: [
+                    "Que está en reposo completo",
+                    "Que está realizando sus funciones de nutrición y relación",
+                    "Que está en proceso de división",
+                    "Que está muriendo"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Interfase",
+                explanation: "Durante la interfase, la célula lleva a cabo sus funciones normales de nutrición y relación, además de prepararse para la división."
+            },
+            {
+                question: "¿Qué ocurre al final de la interfase?",
+                answers: [
+                    "La célula muere",
+                    "La célula se especializa",
+                    "La célula se prepara para la división",
+                    "La célula deja de funcionar"
+                ],
+                correctAnswer: 2,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Final+de+interfase",
+                explanation: "Al final de la interfase, la célula lleva a cabo los procesos de preparación para la división celular."
+            },
+            {
+                question: "¿Qué evento marca el inicio de la etapa S?",
+                answers: [
+                    "La duplicación de orgánulos",
+                    "La síntesis de ADN",
+                    "La acumulación de ATP",
+                    "La formación del huso mitótico"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Inicio+etapa+S",
+                explanation: "El inicio de la etapa S está marcado por el comienzo de la síntesis (duplicación) del ADN."
+            },
+            {
+                question: "¿Qué sucede con los cromosomas hacia el final de la etapa G2?",
+                answers: [
+                    "Se desintegran",
+                    "Empiezan a hacerse visibles",
+                    "Se duplican por segunda vez",
+                    "Se separan"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Cromosomas+en+G2",
+                explanation: "Hacia el final de la etapa G2, los cromosomas empiezan a hacerse visibles como preparación para la división celular."
+            },
+            {
+                question: "¿Qué tipo de células tienen un ciclo celular más sencillo?",
+                answers: [
+                    "Células procariotas",
+                    "Células eucariotas animales",
+                    "Células eucariotas vegetales",
+                    "Células nerviosas"
+                ],
+                correctAnswer: 0,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Células+procariotas",
+                explanation: "Las células procariotas tienen un ciclo celular más sencillo porque solo tienen un cromosoma y no presentan una zona nuclear definida."
+            },
+            {
+                question: "¿Qué proceso ocurre durante la interfase además del crecimiento celular?",
+                answers: [
+                    "La división celular",
+                    "La diferenciación celular",
+                    "La apoptosis",
+                    "La especialización terminal"
+                ],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Diferenciación+celular",
+                explanation: "Durante la interfase, además de crecer, la célula puede experimentar diferenciación celular, especializándose para realizar funciones específicas."
+            },
+            {
+                question: "¿Qué detiene el ciclo celular en la etapa G1 si no hay suficientes nutrientes?",
+                answers: [
+                    "Puntos de control del ciclo celular",
+                    "La etapa S",
+                    "La mitosis",
+                    "La citocinesis"
+                ],
+                correctAnswer: 0,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=Puntos+de+control",
+                explanation: "Los puntos de control del ciclo celular detienen el progreso si las condiciones no son adecuadas, como la falta de nutrientes en G1."
+            },
+            {
+                question: "¿Qué forma de energía acumula la célula en la etapa G2?",
+                answers: ["Glucosa", "ATP", "ADP", "Glucógeno"],
+                correctAnswer: 1,
+                topic: "Ciclo celular",
+                image: "https://via.placeholder.com/600x300/4e54c8/ffffff?text=ATP",
+                explanation: "En la etapa G2, la célula acumula energía en forma de ATP (adenosín trifosfato) para llevar a cabo la división celular."
+            },
+
+            // ========== MITOSIS Y CITOCINESIS (17 preguntas) ==========
+            {
+                question: "¿Cuál es la etapa más larga de la mitosis?",
+                answers: ["Profase", "Metafase", "Anafase", "Telofase"],
+                correctAnswer: 0,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Profase",
+                explanation: "La profase es la etapa más larga de la mitosis, ocupando aproximadamente el 60% de su duración total."
+            },
+            {
+                question: "¿Qué ocurre durante la profase?",
+                answers: [
+                    "Los cromosomas se alinean en el centro",
+                    "Los cromosomas se separan",
+                    "Los cromosomas se hacen visibles",
+                    "Se forma la nueva membrana nuclear"
+                ],
+                correctAnswer: 2,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Cambios+en+profase",
+                explanation: "Durante la profase, los cromosomas se condensan y se hacen visibles, y la envoltura nuclear se desintegra."
+            },
+            {
+                question: "¿Qué estructura se forma durante la profase en células animales?",
+                answers: [
+                    "El fragmoplasto",
+                    "El huso mitótico",
+                    "La placa celular",
+                    "El nucléolo"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Huso+mitótico",
+                explanation: "En células animales, durante la profase se forma el huso mitótico a partir de los centríolos y microtúbulos."
+            },
+            {
+                question: "¿Dónde se alinean los cromosomas durante la metafase?",
+                answers: [
+                    "En los polos de la célula",
+                    "En el centro formando la placa ecuatorial",
+                    "Dispersos por el citoplasma",
+                    "Unidos a la membrana nuclear"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Placa+ecuatorial",
+                explanation: "Durante la metafase, los cromosomas se alinean en el centro de la célula formando la placa ecuatorial."
+            },
+            {
+                question: "¿Qué ocurre durante la anafase?",
+                answers: [
+                    "Los cromosomas se condensan",
+                    "Las cromátidas hermanas se separan",
+                    "Se forma la envoltura nuclear",
+                    "Los cromosomas se alinean"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Separación+de+cromátidas",
+                explanation: "Durante la anafase, las cromátidas hermanas se separan y son arrastradas hacia polos opuestos de la célula."
+            },
+            {
+                question: "¿Qué sucede durante la telofase?",
+                answers: [
+                    "Los cromosomas se condensan",
+                    "Se forma la nueva envoltura nuclear",
+                    "Los cromosomas se alinean",
+                    "El citoplasma se divide"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Telofase",
+                explanation: "Durante la telofase, se forman las nuevas envolturas nuclear alrededor de los cromosomas en cada polo celular."
+            },
+            {
+                question: "¿En qué se diferencia la citocinesis en células animales y vegetales?",
+                answers: [
+                    "Las células animales forman fragmoplasto, las vegetales surco de segmentación",
+                    "Las células vegetales forman fragmoplasto, las animales surco de segmentación",
+                    "No hay diferencias",
+                    "Solo las células animales realizan citocinesis"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Diferencias+citocinesis",
+                explanation: "Las células vegetales forman un fragmoplasto para dividir el citoplasma, mientras que las animales forman un surco de segmentación."
+            },
+            {
+                question: "¿Qué es el huso mitótico?",
+                answers: [
+                    "Una estructura formada por microtúbulos que mueve los cromosomas",
+                    "La envoltura nuclear durante la mitosis",
+                    "El conjunto de cromosomas alineados",
+                    "La estructura que divide el citoplasma"
+                ],
+                correctAnswer: 0,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Huso+mitótico",
+                explanation: "El huso mitótico es una estructura formada por microtúbulos que se encarga de mover y separar los cromosomas durante la mitosis."
+            },
+            {
+                question: "¿Qué ocurre con el nucléolo durante la mitosis?",
+                answers: [
+                    "Se duplica",
+                    "Permanece intacto",
+                    "Se desintegra y reaparece en telofase",
+                    "Se divide en dos"
+                ],
+                correctAnswer: 2,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Nucléolo",
+                explanation: "El nucléolo se desintegra durante la profase y reaparece en la telofase dentro de cada nuevo núcleo."
+            },
+            {
+                question: "¿Cómo se llama la estructura que se forma en células vegetales durante la citocinesis?",
+                answers: [
+                    "Surco de segmentación",
+                    "Fragmoplasto",
+                    "Huso mitótico",
+                    "Placa celular"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Fragmoplasto",
+                explanation: "En células vegetales, durante la citocinesis se forma el fragmoplasto, una estructura de microtúbulos que guía la formación de la pared celular."
+            },
+            {
+                question: "¿Qué sucede con los centríolos durante la mitosis en células animales?",
+                answers: [
+                    "Se desintegran",
+                    "Permanecen en el centro de la célula",
+                    "Se desplazan a polos opuestos",
+                    "Se unen a los cromosomas"
+                ],
+                correctAnswer: 2,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Centríolos",
+                explanation: "En células animales, los centríolos se duplican y se desplazan a polos opuestos de la célula durante la profase."
+            },
+            {
+                question: "¿En qué etapa de la mitosis los cromosomas están más condensados?",
+                answers: ["Profase", "Metafase", "Anafase", "Telofase"],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Cromosomas+condensados",
+                explanation: "Los cromosomas alcanzan su máxima condensación durante la metafase, cuando están alineados en la placa ecuatorial."
+            },
+            {
+                question: "¿Qué enzimas son importantes para la separación de las cromátidas hermanas en anafase?",
+                answers: [
+                    "ADN polimerasas",
+                    "Separasa y securina",
+                    "Helicasas",
+                    "Ligasas"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Separación+cromátidas",
+                explanation: "La separasa, activada por la degradación de la securina, es la enzima que corta las cohesinas que mantienen unidas a las cromátidas hermanas."
+            },
+            {
+                question: "¿Qué ocurre con la envoltura nuclear durante la mitosis?",
+                answers: [
+                    "Permanece intacta",
+                    "Se desintegra en profase y se reforma en telofase",
+                    "Se divide en dos",
+                    "Se expande"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Envoltura+nuclear",
+                explanation: "La envoltura nuclear se desintegra durante la profase y se reforma alrededor de los cromosomas en cada polo durante la telofase."
+            },
+            {
+                question: "¿Qué estructura guía el movimiento de los cromosomas durante la anafase?",
+                answers: [
+                    "Los centríolos",
+                    "El nucléolo",
+                    "Los microtúbulos cinetocóricos",
+                    "La membrana plasmática"
+                ],
+                correctAnswer: 2,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Microtúbulos+cinetocóricos",
+                explanation: "Los microtúbulos cinetocóricos, unidos a los cinetocoros de los cromosomas, guían su movimiento durante la anafase."
+            },
+            {
+                question: "¿En qué tipo de células se forma un surco de segmentación durante la citocinesis?",
+                answers: [
+                    "Células vegetales",
+                    "Células animales",
+                    "Todas las células eucariotas",
+                    "Células procariotas"
+                ],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Surco+de+segmentación",
+                explanation: "En células animales, durante la citocinesis se forma un surco de segmentación que estrangula la célula hasta separarla en dos."
+            },
+            {
+                question: "¿Qué nombre recibe la división del citoplasma?",
+                answers: ["Mitosis", "Citocinesis", "Interfase", "Meiosis"],
+                correctAnswer: 1,
+                topic: "Mitosis y citocinesis",
+                image: "https://via.placeholder.com/600x300/8f94fb/ffffff?text=Citocinesis",
+                explanation: "La división del citoplasma se llama citocinesis y ocurre después de la mitosis nuclear."
+            },
+
+            // ========== MEIOSIS (17 preguntas) ==========
+            {
+                question: "¿Cuál es el objetivo principal de la meiosis?",
+                answers: [
+                    "Producción de células somáticas",
+                    "Crecimiento y reparación de tejidos",
+                    "Formación de gametos",
+                    "División de células procariotas"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Formación+de+gametos",
+                explanation: "La meiosis tiene como objetivo la formación de gametos (óvulos y espermatozoides) con la mitad del número cromosómico."
+            },
+            {
+                question: "¿Cuántas divisiones celulares ocurren en la meiosis?",
+                answers: ["Una", "Dos", "Tres", "Cuatro"],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Dos+divisiones",
+                explanation: "La meiosis consta de dos divisiones celulares consecutivas: meiosis I y meiosis II."
+            },
+            {
+                question: "¿Qué evento único ocurre durante la profase I de la meiosis?",
+                answers: [
+                    "Formación del huso meiótico",
+                    "Duplicación del ADN",
+                    "Recombinación genética (crossing-over)",
+                    "Separación de cromátidas hermanas"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Crossing-over",
+                explanation: "Durante la profase I de la meiosis ocurre el crossing-over o recombinación genética, donde los cromosomas homólogos intercambian segmentos."
+            },
+            {
+                question: "¿Cómo se llama la estructura formada por dos cromosomas homólogos apareados?",
+                answers: [
+                    "Cromátidas hermanas",
+                    "Bivalente o tétrada",
+                    "Huso meiótico",
+                    "Cinetocoro"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Bivalente",
+                explanation: "El par de cromosomas homólogos apareados se llama bivalente o tétrada (por las cuatro cromátidas)."
+            },
+            {
+                question: "¿Qué se separa durante la anafase I de la meiosis?",
+                answers: [
+                    "Cromátidas hermanas",
+                    "Cromosomas homólogos",
+                    "Centríolos",
+                    "Fragmentos de ADN"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Separación+homólogos",
+                explanation: "En la anafase I de la meiosis se separan los cromosomas homólogos, no las cromátidas hermanas."
+            },
+            {
+                question: "¿Cuántas células se producen al final de la meiosis?",
+                answers: ["Una", "Dos", "Tres", "Cuatro"],
+                correctAnswer: 3,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Cuatro+células",
+                explanation: "Al final de la meiosis se producen cuatro células haploides a partir de una célula diploide inicial."
+            },
+            {
+                question: "¿Qué tipo de células son el producto final de la meiosis?",
+                answers: [
+                    "Células diploides",
+                    "Células haploides",
+                    "Células somáticas",
+                    "Células cancerosas"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Células+haploides",
+                explanation: "Las células resultantes de la meiosis son haploides, contienen la mitad del número cromosómico de la célula original."
+            },
+            {
+                question: "¿En qué fase de la meiosis ocurre la recombinación genética?",
+                answers: [
+                    "Profase I",
+                    "Metafase I",
+                    "Anafase I",
+                    "Profase II"
+                ],
+                correctAnswer: 0,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Recombinación+genética",
+                explanation: "La recombinación genética o crossing-over ocurre durante la profase I de la meiosis."
+            },
+            {
+                question: "¿Qué sucede durante la metafase I de la meiosis?",
+                answers: [
+                    "Los cromosomas homólogos se separan",
+                    "Las cromátidas hermanas se separan",
+                    "Los bivalentes se alinean en la placa ecuatorial",
+                    "Se forma el huso meiótico"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Metafase+I",
+                explanation: "En la metafase I de la meiosis, los bivalentes (pares de cromosomas homólogos) se alinean en la placa ecuatorial."
+            },
+            {
+                question: "¿En qué se diferencia la meiosis II de la mitosis?",
+                answers: [
+                    "No hay diferencias, son iguales",
+                    "La meiosis II parte de células haploides",
+                    "La meiosis II produce células diploides",
+                    "En la meiosis II no hay profase"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Meiosis+II",
+                explanation: "La meiosis II es similar a la mitosis, pero parte de células haploides (resultantes de la meiosis I) en lugar de diploides."
+            },
+            {
+                question: "¿Qué evento importante para la variabilidad genética ocurre en la meiosis?",
+                answers: [
+                    "Duplicación del ADN",
+                    "Formación del huso acromático",
+                    "Recombinación genética y distribución independiente",
+                    "División del citoplasma"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Variabilidad+genética",
+                explanation: "La recombinación genética (crossing-over) y la distribución independiente de cromosomas homólogos en la meiosis contribuyen a la variabilidad genética."
+            },
+            {
+                question: "¿En qué organismo ocurre la meiosis?",
+                answers: [
+                    "Solo en animales",
+                    "Solo en plantas",
+                    "En organismos con reproducción sexual",
+                    "En todos los seres vivos"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Organismos+con+reproducción+sexual",
+                explanation: "La meiosis ocurre en organismos con reproducción sexual para producir gametos haploides."
+            },
+            {
+                question: "¿Qué sucede durante la anafase II de la meiosis?",
+                answers: [
+                    "Se separan cromosomas homólogos",
+                    "Se separan cromátidas hermanas",
+                    "Se forma el huso meiótico",
+                    "Ocurre la recombinación genética"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Anafase+II",
+                explanation: "En la anafase II de la meiosis se separan las cromátidas hermanas, similar a lo que ocurre en la anafase de la mitosis."
+            },
+            {
+                question: "¿Cuál es la principal diferencia entre mitosis y meiosis?",
+                answers: [
+                    "La mitosis produce células haploides, la meiosis diploides",
+                    "La mitosis produce dos células, la meiosis cuatro",
+                    "La meiosis produce células idénticas, la mitosis variadas",
+                    "Solo la mitosis ocurre en células eucariotas"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Mitosis+vs+Meiosis",
+                explanation: "La mitosis produce dos células diploides idénticas, mientras que la meiosis produce cuatro células haploides genéticamente distintas."
+            },
+            {
+                question: "¿Qué nombre recibe el punto de contacto entre cromosomas homólogos durante el crossing-over?",
+                answers: [
+                    "Cinetocoro",
+                    "Quiasma",
+                    "Centrómero",
+                    "Telómero"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Quiasma",
+                explanation: "El quiasma es el punto de contacto visible entre cromosomas homólogos donde ocurre el intercambio de segmentos durante el crossing-over."
+            },
+            {
+                question: "¿En qué fase de la meiosis se reduce a la mitad el número de cromosomas?",
+                answers: [
+                    "Profase I",
+                    "Anafase I",
+                    "Telofase I",
+                    "Anafase II"
+                ],
+                correctAnswer: 2,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Reducción+cromosómica",
+                explanation: "En la telofase I se completa la primera división meiótica, produciendo células con la mitad del número cromosómico."
+            },
+            {
+                question: "¿Qué evento asegura que cada gameto reciba un cromosoma de cada par homólogo?",
+                answers: [
+                    "Duplicación del ADN",
+                    "Distribución independiente",
+                    "Formación del huso",
+                    "Citocinesis"
+                ],
+                correctAnswer: 1,
+                topic: "Meiosis",
+                image: "https://via.placeholder.com/600x300/4CAF50/ffffff?text=Distribución+independiente",
+                explanation: "La distribución independiente de cromosomas homólogos durante la meiosis I asegura que cada gameto reciba un cromosoma de cada par."
+            },
+
+            // ========== LA REPRODUCCIÓN Y SUS TIPOS (17 preguntas) ==========
+            {
+                question: "¿Qué caracteriza a la reproducción sexual?",
+                answers: [
+                    "Interviene un solo progenitor",
+                    "Intervienen gametos",
+                    "Produce descendientes idénticos",
+                    "Es más rápida que la asexual"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Reproducción+sexual",
+                explanation: "La reproducción sexual se caracteriza por la participación de gametos, generalmente de dos progenitores."
+            },
+            {
+                question: "¿Qué ventaja tiene la reproducción sexual sobre la asexual?",
+                answers: [
+                    "Es más rápida",
+                    "Produce más descendientes",
+                    "Genera variabilidad genética",
+                    "Requiere menos energía"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Ventaja+reproducción+sexual",
+                explanation: "La reproducción sexual genera variabilidad genética, lo que permite a la especie adaptarse mejor a cambios ambientales."
+            },
+            {
+                question: "¿Qué tipo de reproducción implica la formación de un cigoto?",
+                answers: [
+                    "Reproducción asexual",
+                    "Reproducción sexual",
+                    "Ambos tipos",
+                    "Ninguno de los dos"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Formación+de+cigoto",
+                explanation: "En la reproducción sexual, la unión de gametos forma un cigoto, que se desarrollará en un nuevo individuo."
+            },
+            {
+                question: "¿Qué es la bipartición?",
+                answers: [
+                    "Un tipo de reproducción sexual",
+                    "División de una célula en dos partes iguales",
+                    "Formación de yemas",
+                    "Producción de esporas"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Bipartición",
+                explanation: "La bipartición es un tipo de reproducción asexual donde un organismo se divide en dos partes iguales."
+            },
+            {
+                question: "¿Qué organismos se reproducen principalmente por gemación?",
+                answers: [
+                    "Plantas con flores",
+                    "Levaduras e hidras",
+                    "Mamíferos",
+                    "Aves"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Gemación",
+                explanation: "La gemación es común en organismos como levaduras (hongos) e hidras (animales), donde se forma una yema que crece hasta separarse."
+            },
+            {
+                question: "¿Qué es la fragmentación en plantas?",
+                answers: [
+                    "La separación de una parte que genera un nuevo individuo",
+                    "La producción de semillas",
+                    "La polinización",
+                    "La formación de flores"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Fragmentación",
+                explanation: "La fragmentación en plantas consiste en la separación de una parte del organismo que luego se desarrolla como un individuo independiente."
+            },
+            {
+                question: "¿Qué son los estolones?",
+                answers: [
+                    "Raíces aéreas",
+                    "Tallos subterráneos",
+                    "Ramas que generan nuevos individuos al enraizar",
+                    "Hojas modificadas"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Estolones",
+                explanation: "Los estolones son ramas que, al tocar el suelo, generan raíces y dan lugar a un nuevo individuo."
+            },
+            {
+                question: "¿Qué estructura de reproducción asexual en plantas almacena sustancias de reserva?",
+                answers: [
+                    "Estolones",
+                    "Rizomas",
+                    "Bulbos y tubérculos",
+                    "Esporas"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Bulbos+y+tubérculos",
+                explanation: "Los bulbos y tubérculos son tallos subterráneos modificados que almacenan sustancias de reserva y pueden generar nuevas plantas."
+            },
+            {
+                question: "¿Qué animal puede regenerarse a partir de un fragmento de su cuerpo?",
+                answers: [
+                    "Estrella de mar",
+                    "Elefante",
+                    "Ballena",
+                    "Águila"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Regeneración",
+                explanation: "La estrella de mar puede regenerar un organismo completo a partir de un fragmento de su brazo, mediante reproducción asexual por fragmentación."
+            },
+            {
+                question: "¿Qué ventaja tiene la reproducción asexual?",
+                answers: [
+                    "Genera diversidad genética",
+                    "Es más rápida y produce muchos descendientes",
+                    "Requiere la búsqueda de pareja",
+                    "Es más energéticamente costosa"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Ventaja+reproducción+asexual",
+                explanation: "La reproducción asexual es rápida, no requiere buscar pareja y produce muchos descendientes idénticos al progenitor."
+            },
+            {
+                question: "¿Qué es la esporulación?",
+                answers: [
+                    "Formación de gametos",
+                    "Producción de esporas por división celular",
+                    "Fusión de gametos",
+                    "División del cigoto"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Esporulación",
+                explanation: "La esporulación es un tipo de reproducción asexual donde se producen esporas mediante divisiones celulares sucesivas."
+            },
+            {
+                question: "¿En qué consiste la reproducción por rizomas?",
+                answers: [
+                    "Tallos aéreos que producen nuevas plantas",
+                    "Tallos subterráneos horizontales que generan nuevos individuos",
+                    "Raíces que se transforman en tallos",
+                    "Hojas que caen y enraízan"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Rizomas",
+                explanation: "Los rizomas son tallos subterráneos que crecen horizontalmente y generan, a cierta distancia, nuevos brotes verticales que se convierten en plantas independientes."
+            },
+            {
+                question: "¿Qué es un tubérculo?",
+                answers: [
+                    "Un tipo de raíz",
+                    "Un tallo subterráneo que almacena nutrientes",
+                    "Una hoja modificada",
+                    "Una flor subterránea"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Tubérculos",
+                explanation: "Un tubérculo es un tallo subterráneo engrosado que almacena sustancias de reserva y tiene yemas que pueden originar nuevas plantas."
+            },
+            {
+                question: "¿Qué tipo de reproducción presentan la mayoría de los procariotas?",
+                answers: [
+                    "Sexual",
+                    "Asexual por bipartición",
+                    "Por esporulación",
+                    "Por gemación"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Procariotas",
+                explanation: "La mayoría de los procariotas (bacterias) se reproducen asexualmente por bipartición o fisión binaria."
+            },
+            {
+                question: "¿Qué es la partenogénesis?",
+                answers: [
+                    "Un tipo de reproducción sexual",
+                    "Desarrollo de un individuo a partir de un óvulo no fecundado",
+                    "Fusión de gametos masculinos",
+                    "División del cigoto"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Partenogénesis",
+                explanation: "La partenogénesis es un tipo de reproducción asexual donde un óvulo no fecundado se desarrolla hasta formar un nuevo individuo."
+            },
+            {
+                question: "¿En qué consiste la reproducción por estacas?",
+                answers: [
+                    "Fragmentos de tallo con yemas que se plantan",
+                    "Semillas que se siembran",
+                    "Bulbos que se separan",
+                    "Hojas que se entierran"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Estacas",
+                explanation: "Las estacas son fragmentos de tallo con yemas que se separan de la planta madre y se plantan para que produzcan raíces y den lugar a una nueva planta."
+            },
+            {
+                question: "¿Qué organismo utiliza principalmente la gemación como forma de reproducción?",
+                answers: [
+                    "Bacterias",
+                    "Levaduras",
+                    "Plantas con flores",
+                    "Mamíferos"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción y sus tipos",
+                image: "https://via.placeholder.com/600x300/FF9800/ffffff?text=Levaduras",
+                explanation: "Las levaduras (hongos unicelulares) se reproducen comúnmente por gemación, formando una yema que crece hasta separarse."
+            },
+
+            // ========== LA REPRODUCCIÓN HUMANA (16 preguntas) ==========
+            {
+                question: "¿Dónde se producen los espermatozoides en el aparato reproductor masculino?",
+                answers: [
+                    "En la próstata",
+                    "En los testículos",
+                    "En las vesículas seminales",
+                    "En el epidídimo"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Testículos",
+                explanation: "Los espermatozoides se producen en los testículos, específicamente en los túbulos seminíferos."
+            },
+            {
+                question: "¿Qué hormona masculina estimula la espermatogénesis?",
+                answers: [
+                    "Estrógeno",
+                    "Progesterona",
+                    "Testosterona",
+                    "Oxitocina"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Testosterona",
+                explanation: "La testosterona es la hormona masculina que estimula la espermatogénesis (producción de espermatozoides) y el desarrollo de caracteres sexuales secundarios."
+            },
+            {
+                question: "¿Dónde ocurre la fecundación en la mujer?",
+                answers: [
+                    "En el útero",
+                    "En los ovarios",
+                    "En las trompas de Falopio",
+                    "En la vagina"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Trompas+de+Falopio",
+                explanation: "La fecundación (unión del óvulo y espermatozoide) ocurre generalmente en las trompas de Falopio."
+            },
+            {
+                question: "¿Qué es el endometrio?",
+                answers: [
+                    "La capa muscular del útero",
+                    "La capa interna del útero que se engrosa cada mes",
+                    "La apertura del útero",
+                    "El tejido de los ovarios"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Endometrio",
+                explanation: "El endometrio es la capa interna del útero que se engrosa cada mes preparándose para un posible embarazo, y se desprende durante la menstruación si no hay fecundación."
+            },
+            {
+                question: "¿Qué es la ovogénesis?",
+                answers: [
+                    "Producción de espermatozoides",
+                    "Producción de óvulos",
+                    "Desarrollo del embrión",
+                    "Formación del cigoto"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Ovogénesis",
+                explanation: "La ovogénesis es el proceso de formación y maduración de los óvulos en los ovarios."
+            },
+            {
+                question: "¿Qué estructura conduce los espermatozoides hacia la uretra?",
+                answers: [
+                    "Los epidídimos",
+                    "Los conductos deferentes",
+                    "Las vesículas seminales",
+                    "La próstata"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Conductos+deferentes",
+                explanation: "Los conductos deferentes transportan los espermatozoides desde el epidídimo hasta la uretra durante la eyaculación."
+            },
+            {
+                question: "¿Qué glándulas producen la mayor parte del líquido seminal?",
+                answers: [
+                    "La próstata",
+                    "Las vesículas seminales",
+                    "Las glándulas bulbouretrales",
+                    "Los testículos"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Vesículas+seminales",
+                explanation: "Las vesículas seminales producen aproximadamente el 60% del volumen del semen, proporcionando nutrientes para los espermatozoides."
+            },
+            {
+                question: "¿Qué es el ciclo menstrual?",
+                answers: [
+                    "El proceso de producción de óvulos",
+                    "Los cambios mensuales en el útero preparándose para el embarazo",
+                    "El desarrollo del embrión",
+                    "La formación del cigoto"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Ciclo+menstrual",
+                explanation: "El ciclo menstrual consiste en los cambios mensuales en el endometrio preparándose para un posible embarazo, regulados por hormonas."
+            },
+            {
+                question: "¿En qué etapa del desarrollo embrionario se forman la mayoría de los órganos?",
+                answers: [
+                    "Primer trimestre",
+                    "Segundo trimestre",
+                    "Tercer trimestre",
+                    "Durante el parto"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Primer+trimestre",
+                explanation: "Durante el primer trimestre del embarazo se forman la mayoría de los órganos del feto (organogénesis)."
+            },
+            {
+                question: "¿Qué sucede durante la fase de dilatación en el parto?",
+                answers: [
+                    "El bebé sale al exterior",
+                    "Se expulsa la placenta",
+                    "El cuello del útero se ensancha",
+                    "Ocurre la fecundación"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Dilatación",
+                explanation: "Durante la fase de dilatación del parto, el cuello del útero se ensancha hasta alcanzar unos 10 cm de diámetro para permitir el paso del bebé."
+            },
+            {
+                question: "¿Qué es el calostro?",
+                answers: [
+                    "La primera secreción mamaria después del parto",
+                    "La hormona que estimula la lactancia",
+                    "El líquido amniótico",
+                    "La placenta"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Calostro",
+                explanation: "El calostro es la primera secreción de las mamas después del parto, rica en proteínas y anticuerpos que protegen al recién nacido."
+            },
+            {
+                question: "¿Qué hormona estimula la producción de leche materna?",
+                answers: [
+                    "Estrógeno",
+                    "Progesterona",
+                    "Prolactina",
+                    "Testosterona"
+                ],
+                correctAnswer: 2,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Prolactina",
+                explanation: "La prolactina es la hormona producida por la hipófisis que estimula la producción de leche en las glándulas mamarias."
+            },
+            {
+                question: "¿Qué es la placenta?",
+                answers: [
+                    "El órgano que conecta el feto con la madre",
+                    "El líquido que rodea al feto",
+                    "El cordón umbilical",
+                    "La bolsa amniótica"
+                ],
+                correctAnswer: 0,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Placenta",
+                explanation: "La placenta es el órgano que conecta el feto con la madre, permitiendo el intercambio de nutrientes, oxígeno y desechos."
+            },
+            {
+                question: "¿Qué sucede durante la fase de expulsión del parto?",
+                answers: [
+                    "El cuello del útero se dilata",
+                    "El bebé sale al exterior",
+                    "Se expulsa la placenta",
+                    "Ocurren las contracciones preparatorias"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Expulsión",
+                explanation: "Durante la fase de expulsión del parto, el bebé sale al exterior a través del canal de parto."
+            },
+            {
+                question: "¿Qué es la menopausia?",
+                answers: [
+                    "La primera menstruación",
+                    "El final de la capacidad reproductiva en la mujer",
+                    "La ovulación",
+                    "La fecundación"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Menopausia",
+                explanation: "La menopausia es el cese permanente de la menstruación y la capacidad reproductiva en la mujer, generalmente entre los 45 y 55 años."
+            },
+            {
+                question: "¿Qué función tiene el líquido amniótico?",
+                answers: [
+                    "Nutrir al feto",
+                    "Proteger al feto de golpes y cambios de temperatura",
+                    "Oxigenar la sangre del feto",
+                    "Producir hormonas"
+                ],
+                correctAnswer: 1,
+                topic: "La reproducción humana",
+                image: "https://via.placeholder.com/600x300/f44336/ffffff?text=Líquido+amniótico",
+                explanation: "El líquido amniótico protege al feto de golpes, cambios de temperatura y permite su movimiento dentro del útero."
+            },
+
+            // ========== LA NUTRICIÓN PRENATAL Y LA LACTANCIA (16 preguntas) ==========
+            {
+                question: "¿Qué es el calostro?",
+                answers: [
+                    "La primera secreción mamaria después del parto",
+                    "La hormona que estimula la lactancia",
+                    "El líquido amniótico",
+                    "La placenta"
+                ],
+                correctAnswer: 0,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Calostro",
+                explanation: "El calostro es la primera secreción de las mamas después del parto, rica en proteínas y anticuerpos que protegen al recién nacido."
+            },
+            {
+                question: "¿Qué hormona estimula la producción de leche materna?",
+                answers: [
+                    "Estrógeno",
+                    "Progesterona",
+                    "Prolactina",
+                    "Testosterona"
+                ],
+                correctAnswer: 2,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Prolactina",
+                explanation: "La prolactina es la hormona producida por la hipófisis que estimula la producción de leche en las glándulas mamarias."
+            },
+            {
+                question: "¿Qué micronutriente es crucial durante el embarazo para prevenir anemia?",
+                answers: [
+                    "Calcio",
+                    "Hierro",
+                    "Vitamina A",
+                    "Yodo"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Hierro",
+                explanation: "El hierro es crucial durante el embarazo para prevenir la anemia, ya que se necesita para la producción de hemoglobina tanto de la madre como del feto."
+            },
+            {
+                question: "¿Qué vitamina es importante para el desarrollo del sistema nervioso del feto?",
+                answers: [
+                    "Vitamina A",
+                    "Vitamina B9 (ácido fólico)",
+                    "Vitamina C",
+                    "Vitamina D"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Ácido+fólico",
+                explanation: "El ácido fólico (vitamina B9) es crucial para el desarrollo del tubo neural y el sistema nervioso del feto, especialmente durante las primeras semanas de embarazo."
+            },
+            {
+                question: "¿Qué mineral es esencial para el desarrollo de huesos y dientes del feto?",
+                answers: [
+                    "Hierro",
+                    "Calcio",
+                    "Yodo",
+                    "Zinc"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Calcio",
+                explanation: "El calcio es esencial para el desarrollo de huesos y dientes del feto, y también ayuda a mantener la salud ósea de la madre durante el embarazo."
+            },
+            {
+                question: "¿Qué problema puede causar la deficiencia de yodo durante el embarazo?",
+                answers: [
+                    "Anemia",
+                    "Problemas en el desarrollo cerebral del feto",
+                    "Debilidad ósea",
+                    "Problemas visuales"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Yodo",
+                explanation: "La deficiencia de yodo durante el embarazo puede causar problemas en el desarrollo cerebral del feto y retraso mental."
+            },
+            {
+                question: "¿Qué ventaja tiene la lactancia materna para el sistema inmunológico del bebé?",
+                answers: [
+                    "Proporciona anticuerpos de la madre",
+                    "Aumenta la producción de glóbulos rojos",
+                    "Mejora la digestión",
+                    "Fortalece los huesos"
+                ],
+                correctAnswer: 0,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Anticuerpos",
+                explanation: "La leche materna contiene anticuerpos de la madre que ayudan a proteger al bebé contra infecciones y enfermedades."
+            },
+            {
+                question: "¿Qué hormona provoca la eyección de la leche durante la lactancia?",
+                answers: [
+                    "Prolactina",
+                    "Oxitocina",
+                    "Estrógeno",
+                    "Progesterona"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Oxitocina",
+                explanation: "La oxitocina es la hormona que provoca la eyección de la leche durante la lactancia, en respuesta a la succión del bebé."
+            },
+            {
+                question: "¿Qué problema puede causar un aumento insuficiente de peso durante el embarazo?",
+                answers: [
+                    "Diabetes gestacional",
+                    "Parto prematuro y bajo peso al nacer",
+                    "Presión arterial alta",
+                    "Deficiencias visuales"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Peso+en+embarazo",
+                explanation: "Un aumento insuficiente de peso durante el embarazo aumenta el riesgo de parto prematuro, bajo peso al nacer y defectos congénitos."
+            },
+            {
+                question: "¿Qué beneficio psicológico proporciona la lactancia materna?",
+                answers: [
+                    "Mejora el coeficiente intelectual",
+                    "Fortalece el vínculo afectivo madre-hijo",
+                    "Reduce el estrés del bebé",
+                    "Aumenta la confianza de la madre"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Vínculo+afectivo",
+                explanation: "La lactancia materna fortalece el vínculo afectivo entre la madre y su hijo, lo cual es fundamental para el desarrollo psicológico del recién nacido."
+            },
+            {
+                question: "¿Qué vitamina es importante para la absorción del calcio?",
+                answers: [
+                    "Vitamina A",
+                    "Vitamina B12",
+                    "Vitamina C",
+                    "Vitamina D"
+                ],
+                correctAnswer: 3,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Vitamina+D",
+                explanation: "La vitamina D es importante para la absorción del calcio y el desarrollo óseo tanto de la madre como del feto."
+            },
+            {
+                question: "¿Qué reflejo innato en los mamíferos permite la lactancia?",
+                answers: [
+                    "Reflejo de succión",
+                    "Reflejo de Moro",
+                    "Reflejo de Babinski",
+                    "Reflejo de prensión"
+                ],
+                correctAnswer: 0,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Reflejo+de+succión",
+                explanation: "El reflejo de succión es un comportamiento innato en los mamíferos que permite al recién nacido alimentarse mediante la lactancia."
+            },
+            {
+                question: "¿Qué problema puede causar la deficiencia de calcio durante el embarazo?",
+                answers: [
+                    "Anemia",
+                    "Problemas en el desarrollo cerebral",
+                    "Debilidad ósea en la madre y el feto",
+                    "Problemas visuales"
+                ],
+                correctAnswer: 2,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Deficiencia+calcio",
+                explanation: "La deficiencia de calcio durante el embarazo puede causar debilidad ósea en la madre y afectar el desarrollo esquelético del feto."
+            },
+            {
+                question: "¿Qué nombre reciben las estructuras glandulares de las mamas donde se produce la leche?",
+                answers: [
+                    "Conductos galactóforos",
+                    "Acimos mamarios",
+                    "Alvéolos pulmonares",
+                    "Folículos pilosos"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Acimos+mamarios",
+                explanation: "Los acimos mamarios son las estructuras glandulares de las mamas donde se produce la leche durante la lactancia."
+            },
+            {
+                question: "¿Qué beneficio tiene el calostro para el recién nacido?",
+                answers: [
+                    "Proporciona una gran cantidad de grasas",
+                    "Contiene anticuerpos que protegen contra enfermedades",
+                    "Es rico en carbohidratos",
+                    "Ayuda a regular la temperatura corporal"
+                ],
+                correctAnswer: 1,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Beneficios+calostro",
+                explanation: "El calostro contiene una gran cantidad de proteínas y anticuerpos que sirven de defensa contra las enfermedades para el recién nacido."
+            },
+            {
+                question: "¿Qué cambios ocurren en las mamas durante el embarazo para prepararse para la lactancia?",
+                answers: [
+                    "Aumentan de tamaño y se preparan para segregar leche",
+                    "Disminuyen de tamaño",
+                    "Cambian de color",
+                    "Producen hormonas diferentes"
+                ],
+                correctAnswer: 0,
+                topic: "La nutrición prenatal y la lactancia",
+                image: "https://via.placeholder.com/600x300/9C27B0/ffffff?text=Cambios+en+mamas",
+                explanation: "Durante el embarazo, las mamas aumentan de tamaño y se preparan para segregar leche, desarrollando las estructuras glandulares necesarias."
+            }
+        ];
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('start-btn').addEventListener('click', startQuiz);
+            document.getElementById('next-btn').addEventListener('click', showNextQuestion);
+            document.getElementById('prev-btn').addEventListener('click', showPreviousQuestion);
+            document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+            document.getElementById('download-btn').addEventListener('click', downloadResults);
+            
+            // Configurar paginación inicial
+            setupPagination();
+            document.getElementById('total-questions').textContent = questions.length;
+        });
+
+        function startQuiz() {
+            userName = document.getElementById('user-name').value.trim();
+            if (userName === "") {
+                alert("Por favor, ingresa tu nombre para comenzar el cuestionario.");
+                return;
+            }
+            
+            startTime = new Date();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            totalTime = 0;
+            
+            updateProgressBar();
+            showQuestion(currentQuestionIndex);
+        }
+
+        function showQuestion(index) {
+            const question = questions[index];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('question-image').src = question.image;
+            document.getElementById('question-image').alt = "Imagen relacionada con: " + question.question;
+            document.getElementById('question-info').textContent = `Pregunta ${index + 1} de ${questions.length} | Tema: ${question.topic}`;
+            
+            const answerButtons = document.getElementById('answer-buttons');
+            answerButtons.innerHTML = '';
+            
+            question.answers.forEach((answer, i) => {
+                const button = document.createElement('button');
+                button.classList.add('answer-button');
+                button.innerHTML = `<span>${String.fromCharCode(65 + i)}.</span> ${answer}`;
+                button.addEventListener('click', () => selectAnswer(i));
+                answerButtons.appendChild(button);
+            });
+            
+            // Si ya se respondió esta pregunta, mostrar las respuestas marcadas
+if (userAnswers[index] !== undefined) {
+    const selectedAnswer = userAnswers[index].selected;
+    const answerButtons = document.querySelectorAll('.answer-button');
+    const correctAnswer = question.correctAnswer;
+    
+    // SIEMPRE mostrar la respuesta correcta en verde
+    answerButtons[correctAnswer].classList.add('show-correct');
+    
+    // Marcar la respuesta seleccionada por el usuario
+    if (selectedAnswer !== undefined) {
+        if (selectedAnswer === correctAnswer) {
+            answerButtons[selectedAnswer].classList.add('correct');
+        } else {
+            answerButtons[selectedAnswer].classList.add('incorrect');
+        }
+    }
+    
+    // Deshabilitar todos los botones después de seleccionar una respuesta
+    answerButtons.forEach(button => {
+        button.disabled = true;
+    });
+}
+            
+            // Actualizar estado de botones de navegación
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').disabled = userAnswers[index] === undefined;
+            
+            // Actualizar paginación
+            updatePagination();
+            
+            // Iniciar temporizador para esta pregunta
+            questionStartTime = new Date();
+            
+            // Ocultar retroalimentación si existe
+            document.getElementById('feedback').classList.add('hidden');
+            
+            // Actualizar contador de pregunta actual
+            document.getElementById('current-question').textContent = index + 1;
+        }
+
+        
+
+function selectAnswer(selectedIndex) {
+    const currentQuestion = questions[currentQuestionIndex];
+    const answerButtons = document.querySelectorAll('.answer-button');
+    const correctAnswer = currentQuestion.correctAnswer;
+    
+    // Deshabilitar todos los botones después de seleccionar una respuesta
+    answerButtons.forEach(button => {
+        button.disabled = true;
+    });
+    
+    // Calcular tiempo tomado para esta pregunta
+    const questionTime = Math.floor((new Date() - questionStartTime) / 1000);
+    totalTime += questionTime;
+    
+    // Guardar respuesta del usuario
+    userAnswers[currentQuestionIndex] = {
+        selected: selectedIndex,
+        correct: selectedIndex === correctAnswer,
+        time: questionTime,
+        question: currentQuestion.question,
+        topic: currentQuestion.topic
+    };
+    
+    // Mostrar colores de las respuestas
+    // SIEMPRE mostrar la respuesta correcta en verde
+    answerButtons[correctAnswer].classList.add('show-correct');
+    
+    // Marcar la respuesta seleccionada por el usuario
+    if (selectedIndex === correctAnswer) {
+        answerButtons[selectedIndex].classList.add('correct');
+        score++;
+    } else {
+        answerButtons[selectedIndex].classList.add('incorrect');
+    }
+    
+    // Mostrar retroalimentación
+    showFeedback(selectedIndex === correctAnswer, currentQuestion.explanation);
+    
+    // Actualizar la interfaz
+    updateProgressBar();
+    document.getElementById('score').textContent = score;
+    document.getElementById('next-btn').disabled = false;
+
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const feedback = document.getElementById('feedback');
+            feedback.innerHTML = '';
+            
+            if (isCorrect) {
+                feedback.classList.add('correct-feedback');
+                feedback.innerHTML = `<p><strong>¡Correcto!</strong> ${explanation}</p>`;
+            } else {
+                feedback.classList.add('incorrect-feedback');
+                const correctAnswer = questions[currentQuestionIndex].answers[questions[currentQuestionIndex].correctAnswer];
+                feedback.innerHTML = `
+                    <p><strong>Incorrecto.</strong> ${explanation}</p>
+                    <p class="suggestion">La respuesta correcta era: <strong>${correctAnswer}</strong></p>
+                `;
+            }
+            
+            feedback.classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        function showResults() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const correctCount = userAnswers.filter(answer => answer.correct).length;
+            const incorrectCount = questions.length - correctCount;
+            const accuracy = Math.round((correctCount / questions.length) * 100);
+            
+            document.getElementById('final-score').textContent = `Puntuación: ${correctCount}/${questions.length}`;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            
+            // Calcular tiempo total
+            const totalMinutes = Math.floor(totalTime / 60);
+            const totalSeconds = totalTime % 60;
+            document.getElementById('total-time').textContent = `${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+            
+            // Mostrar revisión de respuestas
+            const reviewSection = document.getElementById('review-section');
+            reviewSection.innerHTML = '<h3>Revisión de respuestas:</h3>';
+            
+            userAnswers.forEach((answer, index) => {
+                const question = questions[index];
+                const reviewItem = document.createElement('div');
+                reviewItem.classList.add('review-item');
+                
+                const userAnswerClass = answer.correct ? 'correct' : 'incorrect';
+                const correctAnswerText = question.answers[question.correctAnswer];
+                
+                reviewItem.innerHTML = `
+                    <div class="review-question">${index + 1}. ${question.question} <span class="topic-tag">${question.topic}</span></div>
+                    <div class="review-answer">
+                        <span class="user-answer ${userAnswerClass}">Tu respuesta: ${question.answers[answer.selected]}</span>
+                        <span class="correct-answer">Correcta: ${correctAnswerText}</span>
+                    </div>
+                    <div class="time-stamp">Tiempo: ${answer.time} segundos</div>
+                `;
+                
+                reviewSection.appendChild(reviewItem);
+            });
+        }
+
+        function restartQuiz() {
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            totalTime = 0;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('user-name').value = '';
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function setupPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            const totalPages = Math.ceil(questions.length / questionsPerPage);
+            
+            for (let i = 0; i < totalPages; i++) {
+                const pageBtn = document.createElement('div');
+                pageBtn.classList.add('page-btn');
+                if (i === currentPage) {
+                    pageBtn.classList.add('active');
+                }
+                pageBtn.textContent = i + 1;
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    currentQuestionIndex = i * questionsPerPage;
+                    showQuestion(currentQuestionIndex);
+                    updatePagination();
+                });
+                pagination.appendChild(pageBtn);
+            }
+        }
+
+        function updatePagination() {
+            const pageBtns = document.querySelectorAll('.page-btn');
+            pageBtns.forEach((btn, index) => {
+                if (index === currentPage) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Actualizar página actual basada en la pregunta actual
+            currentPage = Math.floor(currentQuestionIndex / questionsPerPage);
+        }
+
+      function downloadResults() {
+    const downloadBtn = document.getElementById('download-btn');
+    const originalText = downloadBtn.textContent;
+    downloadBtn.textContent = 'Generando imagen...';
+    downloadBtn.disabled = true;
+
+    // Crear un contenedor temporal optimizado para la captura
+    const tempContainer = document.createElement('div');
+    tempContainer.style.cssText = `
+        position: fixed;
+        left: -9999px;
+        top: 0;
+        width: 800px;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    `;
+
+    // Clonar y mejorar el contenido de resultados
+    const originalContainer = document.querySelector('.container').cloneNode(true);
+    
+    // Remover elementos no necesarios
+    const elementsToRemove = originalContainer.querySelectorAll('header, .progress-container, #start-screen, #question-screen');
+    elementsToRemove.forEach(el => el.remove());
+    
+    // Mostrar solo la pantalla de resultados
+    const resultsScreen = originalContainer.querySelector('#results-screen');
+    resultsScreen.classList.remove('hidden');
+    
+    // Agregar el nombre del estudiante al título
+    const resultsTitle = resultsScreen.querySelector('.results-title');
+    if (userName) {
+        resultsTitle.innerHTML = `¡Cuestionario Completado!<br><small>Estudiante: ${userName}</small>`;
+    }
+
+    // Ajustar estilos para mejor visualización en imagen
+    const reviewSection = resultsScreen.querySelector('.review-section');
+    if (reviewSection) {
+        reviewSection.style.maxHeight = 'none';
+        reviewSection.style.overflow = 'visible';
+    }
+
+    tempContainer.appendChild(originalContainer);
+    document.body.appendChild(tempContainer);
+
+    // Esperar un momento para que se renderice el DOM
+    setTimeout(() => {
+        html2canvas(tempContainer, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            width: tempContainer.offsetWidth,
+            height: tempContainer.scrollHeight,
+            windowWidth: tempContainer.scrollWidth,
+            windowHeight: tempContainer.scrollHeight
+        }).then(canvas => {
+            // Mejorar la calidad de la imagen
+            const higherQualityCanvas = document.createElement('canvas');
+            const ctx = higherQualityCanvas.getContext('2d');
+            higherQualityCanvas.width = canvas.width * 1.5;
+            higherQualityCanvas.height = canvas.height * 1.5;
+            
+            ctx.scale(1.5, 1.5);
+            ctx.drawImage(canvas, 0, 0);
+            
+            const image = higherQualityCanvas.toDataURL('image/png', 1.0);
+            const link = document.createElement('a');
+            
+            // Nombre del archivo con nombre de estudiante
+            const date = new Date();
+            const timestamp = `${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}_${date.getHours().toString().padStart(2, '0')}${date.getMinutes().toString().padStart(2, '0')}`;
+            link.download = `Resultados_${userName || 'Estudiante'}_${timestamp}.png`;
+            link.href = image;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            document.body.removeChild(tempContainer);
+            
+            downloadBtn.textContent = originalText;
+            downloadBtn.disabled = false;
+            
+        }).catch(error => {
+            console.error('Error al generar la imagen:', error);
+            alert('Error al generar la imagen. Inténtalo de nuevo.');
+            downloadBtn.textContent = originalText;
+            downloadBtn.disabled = false;
+            if (document.body.contains(tempContainer)) {
+                document.body.removeChild(tempContainer);
+            }
+        });
+    }, 500);
+}
+    </script>
+</body>
+</html>
